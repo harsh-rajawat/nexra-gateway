@@ -47,9 +47,14 @@ func LoggingMiddleware(next http.Handler) http.Handler {
 		// Save request start time
 		start := time.Now()
 
+		// Get request ID from context
+		requestID, _ := r.Context().
+			Value(RequestIDKey).(string)
+
 		// Log incoming request
 		log.Printf(
-			"[REQUEST] method=%s path=%s remote=%s",
+			"[REQUEST] request_id=%s method=%s path=%s remote=%s",
+			requestID,
 			r.Method,
 			r.URL.Path,
 			r.RemoteAddr,
@@ -73,7 +78,8 @@ func LoggingMiddleware(next http.Handler) http.Handler {
 
 		// Log response details
 		log.Printf(
-			"[RESPONSE] method=%s path=%s status=%d duration=%s",
+			"[RESPONSE] request_id=%s method=%s path=%s status=%d duration=%s",
+			requestID,
 			r.Method,
 			r.URL.Path,
 			rw.statusCode,
@@ -93,15 +99,7 @@ func LoggingMiddleware(next http.Handler) http.Handler {
 //
 // ------------------------------------------------------
 //
-// TODO: Add Request ID support.
-//
-// Example:
-// request_id=abc123xyz
-//
-// Useful for tracking a request across services.
-//
-// ------------------------------------------------------
-//
+
 // TODO: Log User-Agent information.
 //
 // Example:

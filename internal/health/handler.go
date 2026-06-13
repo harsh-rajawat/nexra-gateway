@@ -31,7 +31,7 @@ type HealthResponse struct {
 
 // HealthCheck health endpoint handler
 func HealthCheck(w http.ResponseWriter, r *http.Request) {
-	
+
 	// Security & API Design
 	// Only GET request are allowed
 	// POST, PUT, DELETE are rejected
@@ -101,8 +101,10 @@ func main() {
 		Addr: ":" + port,
 
 		// Wrap router with logging middleware
-		Handler: middleware.RecoveryMiddleware(
-			middleware.LoggingMiddleware(mux),
+		Handler: middleware.RequestIDMiddleware(
+			middleware.RecoveryMiddleware(
+				middleware.LoggingMiddleware(mux),
+			),
 		),
 
 		// Client ko request bhejne ke liye maximum 5 Sec
