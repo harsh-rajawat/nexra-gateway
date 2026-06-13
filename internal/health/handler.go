@@ -3,6 +3,7 @@ package main
 // Import required packages
 import (
 	"encoding/json"
+	"github.com/harsh-rajawat/nexra-gateway/internal/middleware"
 	"log"
 	"net/http"
 	"os"
@@ -30,14 +31,6 @@ type HealthResponse struct {
 
 // HealthCheck health endpoint handler
 func HealthCheck(w http.ResponseWriter, r *http.Request) {
-
-	// Log Incoming Request
-	log.Printf(
-		"[REQUEST] method=%s path=%s remote=%s",
-		r.Method,
-		r.URL.Path,
-		r.RemoteAddr,
-	)
 
 	// Security & API Design
 	// Only GET request are allowed
@@ -107,8 +100,8 @@ func main() {
 		// Server kis port pe chalega
 		Addr: ":" + port,
 
-		// Router attach Karna
-		Handler: mux,
+		// Wrap router with logging middleware
+		Handler: middleware.LoggingMiddleware(mux),
 
 		// Client ko request bhejne ke liye maximum 5 Sec
 		ReadTimeout: 5 * time.Second,
